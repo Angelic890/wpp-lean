@@ -1,0 +1,4 @@
+warning: manifest out of date: source kind (git/path) of dependency 'mathlib' changed; use `lake update mathlib` to update it
+✔ [1083/1085] Built WPP.IntegerSearch (3.5s)
+✔ [1084/1085] Built WPP (3.1s)
+Build completed successfully (1085 jobs).

@@ -1,0 +1,266 @@
+warning: manifest out of date: source kind (git/path) of dependency 'mathlib' changed; use `lake update mathlib` to update it
+WPP.Paper.guarantee {V E : Type} [Fintype E] (G : WPP.Graph V E) (p : E → WPP.Price) [Fintype V] [DecidableEq V]
+  [Nonempty V] (conn : WPP.Connected G) :
+  ∃ T D l opt,
+    WPP.Paper.Short T D ∧
+      WPP.Paper.LP G (WPP.Paper.plus T.v) (WPP.Paper.minus T.v) (WPP.extra T.v) ∧
+        (∀ (a b t : E → ℚ),
+            WPP.Paper.LP G a b t → WPP.Paper.obj p (WPP.Paper.plus T.v) (WPP.Paper.minus T.v) ≤ WPP.Paper.obj p a b) ∧
+          WPP.Tour G opt ∧
+            (∀ (k : List (WPP.Arc E)), WPP.Tour G k → WPP.cost p opt ≤ WPP.cost p k) ∧
+              WPP.Tour G l ∧
+                WPP.cost p l = WPP.Plan.cost p T.result ∧
+                  14011 * WPP.cost p l ≤
+                      20923 * WPP.Paper.obj p (WPP.Paper.plus T.v) (WPP.Paper.minus T.v) - T.deficit ∧
+                    WPP.cost p l ≤ 20923 / 14011 * WPP.Paper.obj p (WPP.Paper.plus T.v) (WPP.Paper.minus T.v) ∧
+                      20923 / 14011 * WPP.Paper.obj p (WPP.Paper.plus T.v) (WPP.Paper.minus T.v) ≤
+                          20923 / 14011 * WPP.cost p opt ∧
+                        20923 / 14011 = 3 / 2 - 187 / 28022 ∧
+                          20923 / 14011 < 3 / 2 ∧
+                            l.length ≤ Fintype.card E * (4 * Fintype.card E + 4) ∧
+                              (WPP.pairs T.A.R.b.n).length ≤ 2048 * (Fintype.card E + 1) ∧
+                                ∀ (i : Fin T.A.R.b.n),
+                                  ∑ e, WPP.cap (WPP.extra T.v) (T.A.R.b.pt i) e ≤ 23 * ↑(Fintype.card E)
+'WPP.Paper.guarantee' depends on axioms: [propext, Classical.choice, Quot.sound]
+WPP.IntSearch.dispatch {E V : Type} [Fintype E] {G : WPP.Graph V E} {p : E → WPP.Price} (D : ℕ) (T : WPP.Trace G p)
+  (h : WPP.Paper.Short T D) :
+  ∃ B,
+    0 < B ∧
+      WPP.IntSearch.search T.A.R (WPP.IntSearch.table T.A.R D B) =
+          (WPP.bestPair (WPP.prices p (WPP.negdir T.v.net)) T.A.R.b T.A.R.z, T.A.R.b.n * 2048) ∧
+        (WPP.IntSearch.search T.A.R (WPP.IntSearch.table T.A.R D B)).2 ≤ 2048 * (Fintype.card E + 1)
+'WPP.IntSearch.dispatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.IntSearch.score_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.IntSearch.choose_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+def WPP.Paper.LP : {E V : Type} → [Fintype E] → WPP.Graph V E → [DecidableEq V] → (E → ℚ) → (E → ℚ) → (E → ℚ) → Prop :=
+fun {E V} [Fintype E] G [DecidableEq V] a b t =>
+  (∀ (v : V), WPP.Paper.node G (fun e => a e - b e) v = 0) ∧
+    (∀ (e : E), 0 ≤ a e ∧ 0 ≤ b e ∧ 0 ≤ t e ∧ a e + b e = 1 + t e) ∧
+      ∀ (X : V → Bool), (G.cut X).card % 2 = 1 → 1 ≤ ∑ e ∈ G.cut X, t e
+def WPP.Paper.obj : {E : Type} → [Fintype E] → (E → WPP.Price) → (E → ℚ) → (E → ℚ) → ℚ :=
+fun {E} [Fintype E] p a b => ∑ e, ((p e).a * a e + (p e).b * b e)
+def WPP.Paper.Short : {V E : Type} →
+  [inst : Fintype E] → {G : WPP.Graph V E} → {p : E → WPP.Price} → WPP.Trace G p → ℕ → Prop :=
+fun {V E} [Fintype E] {G} {p} T D =>
+  0 < D ∧
+    D ≤ 2 ^ WPP.Grid.bits (Fintype.card E) ∧
+      WPP.Grid.OnGrid T.v D ∧
+        (∀ (e : E),
+            WPP.Whole (2 * ↑D * WPP.Paper.plus T.v e) ∧
+              WPP.Whole (2 * ↑D * WPP.Paper.minus T.v e) ∧ WPP.Whole (↑D * WPP.extra T.v e)) ∧
+          (∀ (i : Fin T.A.R.b.n), 0 < T.A.R.b.law.p i ∧ WPP.Whole (↑D * T.A.R.b.law.p i)) ∧
+            ∀ (r : Fin T.A.R.b.n × WPP.S) (e : E), WPP.Whole (53 * ↑D * WPP.perturbFamily T.A.R.b T.A.R.z r e)
+def WPP.Grid.bits : ℕ → ℕ :=
+fun m => (m + 3) * (m + m)
+'WPP.Paper.model_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Grid.encoded_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Paper.short_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Exact.first_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Exact.pair_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Exact.best' depends on axioms: [propext, Classical.choice, Quot.sound]
+WPP.approximation {E V : Type} [Fintype E] (G : WPP.Graph V E) (p : E → WPP.Price) [Fintype V] [Nonempty V]
+  (conn : WPP.Connected G) :
+  ∃ T l opt,
+    WPP.Relaxed G T.v ∧
+      (∀ (y : WPP.Plan E), WPP.Relaxed G y → WPP.Plan.cost p T.v ≤ WPP.Plan.cost p y) ∧
+        WPP.Tour G opt ∧
+          (∀ (k : List (WPP.Arc E)), WPP.Tour G k → WPP.cost p opt ≤ WPP.cost p k) ∧
+            WPP.Tour G l ∧
+              WPP.cost p l = WPP.Plan.cost p T.result ∧
+                14011 * WPP.cost p l ≤ 20923 * WPP.Plan.cost p T.v - T.deficit ∧
+                  WPP.cost p l ≤ 20923 / 14011 * WPP.Plan.cost p T.v ∧
+                    20923 / 14011 * WPP.Plan.cost p T.v ≤ 20923 / 14011 * WPP.cost p opt ∧
+                      20923 / 14011 = 3 / 2 - 187 / 28022 ∧
+                        20923 / 14011 < 3 / 2 ∧
+                          l.length ≤ Fintype.card E * (4 * Fintype.card E + 4) ∧
+                            (WPP.pairs T.A.R.b.n).length ≤ 2048 * (Fintype.card E + 1)
+'WPP.approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+WPP.Trace.correct {E V : Type} [Fintype E] {G : WPP.Graph V E} {p : E → WPP.Price} (T : WPP.Trace G p) [Nonempty V]
+  (conn : WPP.Connected G) :
+  ∃ l,
+    WPP.Tour G l ∧
+      WPP.cost p l = WPP.Plan.cost p T.result ∧
+        14011 * WPP.cost p l ≤ 20923 * WPP.Plan.cost p T.v - T.deficit ∧
+          WPP.cost p l ≤ 20923 / 14011 * WPP.Plan.cost p T.v ∧
+            (∀ (k : List (WPP.Arc E)),
+                WPP.Tour G k → 20923 / 14011 * WPP.Plan.cost p T.v ≤ 20923 / 14011 * WPP.cost p k) ∧
+              l.length ≤ Fintype.card E * (4 * Fintype.card E + 4)
+'WPP.Trace.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure WPP.Trace {E V : Type} [Fintype E] (G : WPP.Graph V E) (p : E → WPP.Price) : Type
+number of parameters: 5
+fields:
+  WPP.Trace.v : WPP.Plan E
+  WPP.Trace.feasible : WPP.Relaxed G self.v
+  WPP.Trace.optimal : ∀ (y : WPP.Plan E), WPP.Relaxed G y → WPP.Plan.cost p self.v ≤ WPP.Plan.cost p y
+  WPP.Trace.bounded : ∀ (e : E), self.v.vol e ≤ 2 * ↑(Fintype.card E)
+  WPP.Trace.A : WPP.Exact (WPP.switch G (WPP.negdir self.v.net)) (WPP.prices p (WPP.negdir self.v.net))
+      (WPP.switched (WPP.negdir self.v.net) self.v.net) (WPP.extra self.v)
+constructor:
+  WPP.Trace.mk {E V : Type} [Fintype E] {G : WPP.Graph V E} {p : E → WPP.Price} (v : WPP.Plan E)
+    (feasible : WPP.Relaxed G v) (optimal : ∀ (y : WPP.Plan E), WPP.Relaxed G y → WPP.Plan.cost p v ≤ WPP.Plan.cost p y)
+    (bounded : ∀ (e : E), v.vol e ≤ 2 * ↑(Fintype.card E))
+    (A :
+      WPP.Exact (WPP.switch G (WPP.negdir v.net)) (WPP.prices p (WPP.negdir v.net))
+        (WPP.switched (WPP.negdir v.net) v.net) (WPP.extra v)) :
+    WPP.Trace G p
+structure WPP.Exact {E V : Type} [Fintype E] (G : WPP.Graph V E) (p : E → WPP.Price) (f t : E → ℚ) : Type
+number of parameters: 7
+fields:
+  WPP.Exact.R : WPP.Run G p f t
+  WPP.Exact.minimum : WPP.MinJoin G p f self.R.j
+  WPP.Exact.grid : WPP.GridLaw self.R.b
+  WPP.Exact.second : WPP.Plan E
+  WPP.Exact.valid : WPP.Valid G self.second
+  WPP.Exact.feasible : WPP.AugFeasible G (WPP.req self.R.j) self.second
+  WPP.Exact.least : ∀ (y : WPP.Plan E),
+      WPP.AugFeasible G (WPP.req self.R.j) y → WPP.Plan.cost p self.second ≤ WPP.Plan.cost p y
+  WPP.Exact.small : ∀ (e : E), self.second.vol e ≤ 2 * ↑(Fintype.card E) + 2
+  WPP.Exact.g : E → ℚ
+  WPP.Exact.box : WPP.BoxMin G p (WPP.chosen p self.R.b self.R.z) self.g
+constructor:
+  WPP.Exact.mk {E V : Type} [Fintype E] {G : WPP.Graph V E} {p : E → WPP.Price} {f t : E → ℚ} (R : WPP.Run G p f t)
+    (minimum : WPP.MinJoin G p f R.j) (grid : WPP.GridLaw R.b) (second : WPP.Plan E) (valid : WPP.Valid G second)
+    (feasible : WPP.AugFeasible G (WPP.req R.j) second)
+    (least : ∀ (y : WPP.Plan E), WPP.AugFeasible G (WPP.req R.j) y → WPP.Plan.cost p second ≤ WPP.Plan.cost p y)
+    (small : ∀ (e : E), second.vol e ≤ 2 * ↑(Fintype.card E) + 2) (g : E → ℚ)
+    (box : WPP.BoxMin G p (WPP.chosen p R.b R.z) g) : WPP.Exact G p f t
+def WPP.AugFeasible : {E V : Type} → [Fintype E] → WPP.Graph V E → (E → ℚ) → WPP.Plan E → Prop :=
+fun {E V} [Fintype E] G r w => WPP.Balanced G w.net ∧ ∀ (e : E), r e ≤ w.vol e ∧ |w.net e| ≤ w.vol e
+def WPP.BoxMin : {E V : Type} → [Fintype E] → WPP.Graph V E → (E → WPP.Price) → (E → ℚ) → (E → ℚ) → Prop :=
+fun {E V} [Fintype E] G p x g =>
+  WPP.Balanced G g ∧
+    (∀ (e : E), WPP.Near (x e) (g e)) ∧
+      ∀ (y : E → ℚ), WPP.Balanced G y → (∀ (e : E), WPP.Cell (x e) (y e)) → WPP.value p g ≤ WPP.value p y
+def WPP.Connected : {V E : Type} → WPP.Graph V E → Prop :=
+fun {V E} G => ∀ (X : V → Bool), (∃ v, X v = true) → (∃ v, X v = false) → ∃ e, X (G.src e) ≠ X (G.dst e)
+structure WPP.Price : Type
+number of parameters: 0
+fields:
+  WPP.Price.a : ℚ
+  WPP.Price.b : ℚ
+  WPP.Price.ha : 0 ≤ self.a
+  WPP.Price.hb : 0 ≤ self.b
+constructor:
+  WPP.Price.mk (a b : ℚ) (ha : 0 ≤ a) (hb : 0 ≤ b) : WPP.Price
+'WPP.DS.pack_property' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.DS.paint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.small_lp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.integral_aug' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.box_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Exact.strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.trace_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.tour_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+def WPP.Tour : {V E : Type} → Graph V E → List (Arc E) → Prop :=
+fun {V E} G l => (∃ v, Walk G v l v) ∧ Covers l
+inductive WPP.Walk : {V E : Type} → Graph V E → V → List (Arc E) → V → Prop
+number of parameters: 3
+constructors:
+WPP.Walk.nil : ∀ {V E : Type} {G : Graph V E} (v : V), Walk G v [] v
+WPP.Walk.cons : ∀ {V E : Type} {G : Graph V E} {a : Arc E} {l : List (Arc E)} {v : V},
+  Walk G (head G a) l v → Walk G (tail G a) (a :: l) v
+def WPP.Relaxed : {V E : Type} → [Fintype E] → Graph V E → Plan E → Prop :=
+fun {V E} [Fintype E] G w =>
+  Balanced G w.net ∧ (∀ (e : E), 1 ≤ w.vol e ∧ |w.net e| ≤ w.vol e) ∧ OddCuts G fun e => w.vol e - 1
+def WPP.JoinProperty : {E V : Type} → [Fintype E] → Graph V E → Prop :=
+fun {E V} [Fintype E] G =>
+  ∀ (t w : E → ℚ),
+    OddCuts G t →
+      (∀ (e : E), 0 ≤ t e) → (∀ (e : E), 0 ≤ w e) → ∃ j, Join G (fun x => 1) j ∧ ∑ e, w e * j e ≤ ∑ e, w e * t e
+def WPP.PackProperty : {E V : Type} → [Fintype E] → Graph V E → Prop :=
+fun {E V} [Fintype E] G =>
+  ∀ (m : E → ℚ), (∀ (e : E), Whole (m e)) → (∀ (e : E), 1 ≤ m e) → Thick G m → ∃ k, Packing G m k
+structure WPP.Run {V E : Type} [Fintype E] (G : Graph V E) (p : E → Price) (f t : E → ℚ) : Type
+number of parameters: 7
+fields:
+  WPP.Run.lp : IsLP G f t
+  WPP.Run.b : Blend G f
+  WPP.Run.j : E → ℚ
+  WPP.Run.join : Join G (fun x => 1) self.j
+  WPP.Run.price : ∑ e, ell (p e) (f e) * self.j e ≤ ∑ e, ell (p e) (f e) * t e
+  WPP.Run.aug : Blend G (shift (twice f) (req self.j))
+  WPP.Run.k : Fin self.b.n → Fin 11 → E → ℤ
+  WPP.Run.pack : ∀ (i : Fin self.b.n), Packing G (cap t (self.b.pt i)) (self.k i)
+  WPP.Run.z : Fin self.b.n → E → Dir
+  WPP.Run.orient : ∀ (i : Fin self.b.n) (a : Fin 11),
+      Oriented G (evenSet (self.b.pt i) (self.k i) a) fun e => self.z i e a
+  WPP.Run.last : Blend G (chosen p self.b self.z)
+constructor:
+  WPP.Run.mk {V E : Type} [Fintype E] {G : Graph V E} {p : E → Price} {f t : E → ℚ} (lp : IsLP G f t) (b : Blend G f)
+    (j : E → ℚ) (join : Join G (fun x => 1) j) (price : ∑ e, ell (p e) (f e) * j e ≤ ∑ e, ell (p e) (f e) * t e)
+    (aug : Blend G (shift (twice f) (req j))) (k : Fin b.n → Fin 11 → E → ℤ)
+    (pack : ∀ (i : Fin b.n), Packing G (cap t (b.pt i)) (k i)) (z : Fin b.n → E → Dir)
+    (orient : ∀ (i : Fin b.n) (a : Fin 11), Oriented G (evenSet (b.pt i) (k i) a) fun e => z i e a)
+    (last : Blend G (chosen p b z)) : Run G p f t
+WPP.approximation_of_packing {V E : Type} [Fintype V] [Fintype E] [Nonempty V] (G : Graph V E) (p : E → Price)
+  (c : Connected G) (ds : PackProperty G) :
+  ∃ v l f t R,
+    Relaxed G v ∧
+      (∀ (y : Plan E), Relaxed G y → Plan.cost p v ≤ Plan.cost p y) ∧
+        Tour G l ∧
+          cost p l = Plan.cost (prices p (negdir v.net)) R.output ∧
+            cost p l ≤ 20923 / 14011 * Plan.cost p v ∧
+              (∀ (k : List (Arc E)), Tour G k → cost p l ≤ 20923 / 14011 * cost p k) ∧
+                l.length ≤ Fintype.card E * (4 * Fintype.card E + 4) ∧ R.visits ≤ 2051 * (Fintype.card E + 1)
+'WPP.approximation_of_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.J.join_property' depends on axioms: [propext, Classical.choice, Quot.sound]
+WPP.approximation_of_joins {V E : Type} [Fintype E] [Fintype V] [Nonempty V] (G : Graph V E) (p : E → Price)
+  (conn : Connected G) (ej : JoinProperty G) (ds : PackProperty G) :
+  ∃ v l f t R,
+    Relaxed G v ∧
+      (∀ (y : Plan E), Relaxed G y → Plan.cost p v ≤ Plan.cost p y) ∧
+        Tour G l ∧
+          cost p l = Plan.cost (prices p (negdir v.net)) R.output ∧
+            cost p l ≤ 20923 / 14011 * Plan.cost p v ∧
+              (∀ (k : List (Arc E)), Tour G k → cost p l ≤ 20923 / 14011 * cost p k) ∧
+                l.length ≤ Fintype.card E * (4 * Fintype.card E + 4) ∧ R.visits ≤ 2051 * (Fintype.card E + 1)
+'WPP.approximation_of_joins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.lp_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.split_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.eulerian_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.mixed_of_joins' depends on axioms: [propext, Classical.choice, Quot.sound]
+Review.relative {E V : Type} [Fintype E] [Nonempty V] (G : Graph V E) (p : E → Price) (c : Connected G)
+  (ej : JoinProperty G) (ds : PackProperty G) (v : Plan E) (hv : Relaxed G v) :
+  ∃ l f t R,
+    Tour G l ∧
+      cost p l = Plan.cost (prices p (negdir v.net)) R.output ∧
+        cost p l ≤ 20923 / 14011 * Plan.cost p v ∧
+          l.length ≤ Fintype.card E * (4 * Fintype.card E + 4) ∧ R.visits ≤ 2051 * (Fintype.card E + 1)
+Review.conditional {E V : Type} [Fintype E] [Nonempty V] (G : Graph V E) (p : E → Price) (c : Connected G)
+  (ej : JoinProperty G) (ds : PackProperty G) (v : Plan E) (hv : Relaxed G v)
+  (op : ∀ (u : Plan E), Relaxed G u → Plan.cost p v ≤ Plan.cost p u) :
+  ∃ l f t R,
+    Tour G l ∧
+      cost p l = Plan.cost (prices p (negdir v.net)) R.output ∧
+        cost p l ≤ 20923 / 14011 * Plan.cost p v ∧
+          (∀ (k : List (Arc E)), Tour G k → cost p l ≤ 20923 / 14011 * cost p k) ∧
+            l.length ≤ Fintype.card E * (4 * Fintype.card E + 4) ∧ R.visits ≤ 2051 * (Fintype.card E + 1)
+Review.given_data {E V : Type} [Fintype E] [Nonempty V] (G : Graph V E) (p : E → Price) (c : Connected G) (f t : E → ℚ)
+  (R : Run G p f t) (D : Dual V E) (hd : Dual.Feasible G p D) (h : Plan.cost p (original f t) ≤ D.objective)
+  (small : ∀ (e : E), f e ≤ 4 * ↑(Fintype.card E)) :
+  ∃ l,
+    Tour G l ∧
+      cost p l = Plan.cost p R.output ∧
+        cost p l ≤ 20923 / 14011 * Plan.cost p (original f t) ∧
+          (∀ (v : Plan E), Relaxed G v → Plan.cost p (original f t) ≤ Plan.cost p v) ∧
+            (∀ (k : List (Arc E)), Tour G k → cost p l ≤ 20923 / 14011 * cost p k) ∧
+              l.length ≤ Fintype.card E * (8 * Fintype.card E + 4) ∧ R.visits ≤ 2051 * (Fintype.card E + 1)
+WPP.gap : 20923 / 14011 = 3 / 2 - 187 / 28022 ∧ 20923 / 14011 < 3 / 2
+'Review.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Review.conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Review.given_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Run.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.auxiliary_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.integral_flow_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.sign_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.avg_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.tour_to_plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Parameters.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Mixed.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Example.primal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Example.lp_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Example.candidate_tours' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Example.candidate_costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Example.doubled_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WPP.Example.optimum' depends on axioms: [propext, Classical.choice, Quot.sound]

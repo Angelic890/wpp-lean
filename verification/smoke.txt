@@ -1,0 +1,3 @@
+warning: manifest out of date: source kind (git/path) of dependency 'mathlib' changed; use `lake update mathlib` to update it
+Evaluations = 2048, all positive = true, integer score = 596, scale = 106
+Numerators over 53 = [11, 11, 108, 119, 108, 119, 54, 54, 54, 54]

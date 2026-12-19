@@ -1,0 +1,9 @@
+warning: manifest out of date: source kind (git/path) of dependency 'mathlib' changed; use `lake update mathlib` to update it
+Ignoring generated code for evaluation only: WPP.mass._unsafe_rec
+Ignoring generated code for evaluation only: WPP.dist._unsafe_rec
+Ignoring generated code for evaluation only: WPP.scan._unsafe_rec
+Ignoring generated code for evaluation only: WPP.signsList._unsafe_rec
+Ignoring generated code for evaluation only: WPP.Example.chain._unsafe_rec
+Ignoring generated code for evaluation only: WPP.Parameters.K._unsafe_rec
+Loaded 54 project modules, 1292 constants (847 theorem declarations including generated ones).
+Kernel replay succeeded for all project modules. Inspect the explicit hypotheses in review/MainClaim.lean.
